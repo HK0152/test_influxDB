@@ -1,0 +1,36 @@
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: lpwa_influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+
+      - ./data/influxdb:/var/lib/influxdb2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: adminpassword
+      DOCKER_INFLUXDB_INIT_ORG: CMN
+      DOCKER_INFLUXDB_INIT_BUCKET: lpwa
+      DOCKER_INFLUXDB_INIT_RETENTION: 0
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: mytoken
+    healthcheck:
+      test: [ "CMD", "influx", "ping", "--host", "http://localhost:8086" ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  web:
+    build: .
+    container_name: web
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+networks:
+  default:
+    driver: bridge
